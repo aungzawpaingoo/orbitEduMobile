@@ -1,45 +1,46 @@
-// import React, { useEffect, useState, useContext, useCallback } from 'react';
+// import React, { useState, useContext, useEffect } from 'react';
 // import {
 //   StyleSheet, Text, View, Image, TouchableOpacity, ActivityIndicator,
 // } from 'react-native';
 // import { SafeAreaView } from 'react-native-safe-area-context';
 // import { Ionicons } from '@expo/vector-icons';
 // import { widthPercentageToDP as wp, heightPercentageToDP as hp } from 'react-native-responsive-screen';
-// import API from '../api/axios';
 // import profileImage from '../../assets/placeholderProfile.jpg';
-// import { useFocusEffect, useNavigation } from '@react-navigation/native';
+// import { useNavigation } from '@react-navigation/native';
 // import { AuthContext } from '../context/AuthContext';
 // import { Portal, Dialog, Paragraph, Button, Provider as PaperProvider } from 'react-native-paper';
-
+// import API from '../api/axios'
 
 // const ProfileScreen = () => {
 //   const [profile, setProfile] = useState(null);
 //   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
 //   const [visible, setVisible] = useState(false);
 
 //   const navigation = useNavigation();
 //   const { logout } = useContext(AuthContext);
 
+//   useEffect(() => {
+//     fetchProfile();
+//   }, []);
 
+//   const fetchProfile = async () => {
+//     try {
+//       const res = await API.get('/teachers/me');
+//       //console.log('ProfileData', res)
 
-//   useFocusEffect(
-//     useCallback(() => {
-//       const fetchProfile = async () => {
-//         try {
-//           setLoading(true);
-//           const res = await API.get('/teacher/me');
-//           setProfile(res.data);
-//         } catch {
-//           setError('Failed to load profile');
-//         } finally {
-//           setLoading(false);
-//         }
-//       };
+//       setProfile({
+//         name: res.data.full_name || res.data.name,
+//         phone: res.data.phone || '-',
+//         profileImage: res.data.profile_image || null,
+//         role: res.data.role,
+//       });
+//     } catch (err) {
+//       console.error('Fetch profile error:', err);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
 
-//       fetchProfile();
-//     }, [])
-//   );
 
 //   const showDialog = () => setVisible(true);
 //   const hideDialog = () => setVisible(false);
@@ -57,49 +58,53 @@
 //     );
 //   }
 
-//   if (error) {
-//     return (
-//       <View style={styles.centered}>
-//         <Text style={{ color: 'red' }}>{error}</Text>
-//       </View>
-//     );
-//   }
-
 //   return (
 //     <PaperProvider>
 //       <View style={styles.container}>
 //         <View style={styles.headerRow}>
 //           <View style={styles.profileInfo}>
-//             {/* <Image source={profileImage} style={styles.avatar} /> */}
 //             <Image
-//               source={
-//                 profile?.profileImage
-//                   ? { uri: `http://192.168.100.72:5000/uploads/${profile.profileImage}` }
-//                   : profileImage
-//               }
+//               // source={
+//               //   profile?.profileImage
+//               //     ? { uri: profile.profileImage }
+//               //     : profileImage
+//               // }
+//               source={{uri:'https://static.vecteezy.com/system/resources/thumbnails/069/689/221/small/a-man-with-glasses-sitting-at-a-desk-in-an-office-free-photo.jpeg'}}
 //               style={styles.avatar}
 //             />
 //             <View style={styles.headerText}>
 //               <Text style={styles.name}>{profile.name}</Text>
-//               <Text style={styles.email}>{profile.phone}</Text>
+//               <Text style={styles.email}>{profile.role}</Text>
 //             </View>
 //           </View>
 
-//           <TouchableOpacity onPress={() => navigation.navigate('EditProfile')} style={styles.editButton}>
-//             <Ionicons name="information-circle-outline" size={wp('5.5%')} color="#4F46E5" />
+//           <TouchableOpacity onPress={() => navigation.navigate('EditProfile')} style={styles.editButton} disabled>
+//             <Ionicons name="information-circle-outline" size={wp('5.5%')} color="white" />
 //             <Text style={styles.editText}>Details</Text>
 //           </TouchableOpacity>
-
-
 //         </View>
 
 //         <View style={styles.menu}>
-//           <MenuItem
+
+//         { profile.role === "Clerk" ? 
+
+//          <MenuItem
+//             icon="people-circle-outline"
+//             title="My Assigned Classes"
+//             subtitle="View your assigned classes"
+//             onPress={() => navigation.navigate('MyClass')}
+//           />
+//           :
+//          <MenuItem
 //             icon="school-outline"
 //             title="My Classes"
 //             subtitle="View your assigned classes"
 //             onPress={() => navigation.navigate('MyClass')}
 //           />
+        
+//         }
+
+
 //           <MenuItem
 //             icon="time-outline"
 //             title="Attendance Logs"
@@ -108,8 +113,8 @@
 //           />
 //           <MenuItem
 //             icon="wallet-outline"
-//             title="Salary Account"
-//             subtitle="Bank info and withdrawal history"
+//             title="Employement Contract & Salary"
+//             subtitle="Employement info and salary history"
 //             onPress={() => navigation.navigate('SalaryAccount')}
 //           />
 //           <MenuItem
@@ -140,8 +145,8 @@
 //               <Paragraph style={styles.dialogBody}>Are you sure you want to logout?</Paragraph>
 //             </Dialog.Content>
 //             <Dialog.Actions>
-//               <Button onPress={hideDialog}>Cancel</Button>
-//               <Button onPress={handleConfirmLogout} color="#d32f2f">Logout</Button>
+//               <Button onPress={hideDialog} textColor='#bfcc25'>Cancel</Button>
+//               <Button onPress={handleConfirmLogout} textColor='#bfcc25'>Logout</Button>
 //             </Dialog.Actions>
 //           </Dialog>
 //         </Portal>
@@ -152,7 +157,7 @@
 
 // const MenuItem = ({ icon, title, subtitle, logout = false, onPress }) => (
 //   <TouchableOpacity style={styles.menuItem} onPress={onPress}>
-//     <Ionicons name={icon} size={wp('5.5%')} color={logout ? 'red' : '#4F46E5'} />
+//     <Ionicons name={icon} size={wp('5.5%')} color={logout ? 'red' : '#bfcc25'} />
 //     <View style={styles.menuTextContainer}>
 //       <Text style={[styles.menuTitle, logout && { color: 'red' }]}>{title}</Text>
 //       {!logout && <Text style={styles.menuSubtitle}>{subtitle}</Text>}
@@ -179,6 +184,8 @@
 //     height: wp('15%'),
 //     borderRadius: wp('7.5%'),
 //     backgroundColor: '#f3f4f6',
+//     borderColor: '#bfcc25',
+//     borderWidth: 0.5,
 //   },
 //   headerText: {
 //     marginLeft: wp('3%'),
@@ -223,7 +230,7 @@
 //     justifyContent: 'space-between',
 //     alignItems: 'center',
 //     marginBottom: hp('2%'),
-//     borderBottomWidth: 1,
+//     borderBottomWidth: 0,
 //     borderColor: '#E5E7EB',
 //     paddingBottom: hp('2%'),
 //   },
@@ -235,13 +242,13 @@
 //     flexDirection: 'row',
 //     alignItems: 'center',
 //     gap: wp('1.5%'),
-//     backgroundColor: '#EEF2FF',
+//     backgroundColor: '#bfcc25',
 //     paddingHorizontal: wp('3.5%'),
 //     paddingVertical: hp('1%'),
-//     borderRadius: wp('2%'),
+//     borderRadius: wp('1.2%'),
 //   },
 //   editText: {
-//     color: '#007AFF',
+//     color: 'white',
 //     fontWeight: '500',
 //     fontSize: wp('3.5%'),
 //   },
@@ -261,6 +268,9 @@
 
 
 
+
+
+
 import React, { useState, useContext, useEffect } from 'react';
 import {
   StyleSheet, Text, View, Image, TouchableOpacity, ActivityIndicator,
@@ -272,7 +282,31 @@ import profileImage from '../../assets/placeholderProfile.jpg';
 import { useNavigation } from '@react-navigation/native';
 import { AuthContext } from '../context/AuthContext';
 import { Portal, Dialog, Paragraph, Button, Provider as PaperProvider } from 'react-native-paper';
-import API from '../api/axios'
+
+// Dummy profile data for teachers and clerks
+const dummyProfiles = {
+  'teacher1': {
+    full_name: 'John Smith',
+    name: 'John Smith',
+    phone: '+1234567890',
+    profile_image: null,
+    role: 'Teacher',
+  },
+  'teacher2': {
+    full_name: 'Sarah Johnson',
+    name: 'Sarah Johnson',
+    phone: '+1234567891',
+    profile_image: null,
+    role: 'Teacher',
+  },
+  'clerk1': {
+    full_name: 'Michael Brown',
+    name: 'Michael Brown',
+    phone: '+1234567892',
+    profile_image: null,
+    role: 'Clerk',
+  }
+};
 
 const ProfileScreen = () => {
   const [profile, setProfile] = useState(null);
@@ -280,7 +314,7 @@ const ProfileScreen = () => {
   const [visible, setVisible] = useState(false);
 
   const navigation = useNavigation();
-  const { logout } = useContext(AuthContext);
+  const { user, logout } = useContext(AuthContext);
 
   useEffect(() => {
     fetchProfile();
@@ -288,22 +322,26 @@ const ProfileScreen = () => {
 
   const fetchProfile = async () => {
     try {
-      const res = await API.get('/teachers/me');
-      //console.log('ProfileData', res)
-
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Get profile from dummy data based on username from AuthContext
+      const profileData = dummyProfiles[user?.username] || dummyProfiles.teacher1;
+      
       setProfile({
-        name: res.data.full_name || res.data.name,
-        phone: res.data.phone || '-',
-        profileImage: res.data.profile_image || null,
-        role: res.data.role,
+        name: profileData.full_name || profileData.name,
+        phone: profileData.phone || '-',
+        profileImage: profileData.profile_image || null,
+        role: profileData.role,
       });
+      
+      console.log('ProfileData', profileData);
     } catch (err) {
       console.error('Fetch profile error:', err);
     } finally {
       setLoading(false);
     }
   };
-
 
   const showDialog = () => setVisible(true);
   const hideDialog = () => setVisible(false);

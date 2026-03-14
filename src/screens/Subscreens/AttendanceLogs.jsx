@@ -1,4 +1,4 @@
-// import React, { useRef, useState, useEffect } from 'react'
+// import React, { useRef, useState, useEffect, useContext } from 'react'
 // import {
 //   StyleSheet,
 //   Text,
@@ -17,13 +17,29 @@
 //   widthPercentageToDP as wp,
 //   heightPercentageToDP as hp,
 // } from 'react-native-responsive-screen'
-// import API from '../../api/axios'   // adjust path if needed
+// import { AuthContext } from '../../context/AuthContext'
+// import API from '../../api/axios'
 
 // if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
 //   UIManager.setLayoutAnimationEnabledExperimental(true)
 // }
 
 // /* ===================== HELPERS ===================== */
+
+// const formatTo12Hour = (time) => {
+//   if (!time) return '--'
+
+//   const [hourStr, minuteStr] = time.split(':')
+//   let hour = parseInt(hourStr, 10)
+//   const minute = minuteStr
+
+//   const ampm = hour >= 12 ? 'PM' : 'AM'
+//   hour = hour % 12
+//   hour = hour === 0 ? 12 : hour // handle midnight (00 → 12)
+
+//   return `${hour}:${minute} ${ampm}`
+// }
+
 
 // const groupAttendance = (rows = []) => {
 //   const map = {}
@@ -39,8 +55,8 @@
 
 //     map[year][month].push({
 //       date: row.attendance_date,
-//       checkIn: row.check_in_time || '--',
-//       checkOut: row.check_out_time || '--',
+//       checkIn: formatTo12Hour(row.check_in_time),
+//       checkOut: formatTo12Hour(row.check_out_time),
 //       totalHours: row.total_hours || '--',
 //     })
 //   })
@@ -71,6 +87,10 @@
 //   const [loading, setLoading] = useState(true)
 //   const [currentPage, setCurrentPage] = useState(0)
 
+//   const { user } = useContext(AuthContext)
+//   const role = user?.role
+
+
 //   /* ===================== FETCH PROFILE ===================== */
 
 //   useEffect(() => {
@@ -95,6 +115,8 @@
 
 //         const res = await API.get('/attendance/history')
 
+//         console.log('Log', res)
+
 //         const grouped = groupAttendance(res.data)
 
 //         const currentMonth = getCurrentMonthName()
@@ -114,7 +136,7 @@
 
 //       } catch (err) {
 //         console.log('Attendance fetch error:', err)
-//         Alert.alert('Error', 'Failed to load attendance logs')
+//         
 //       } finally {
 //         setLoading(false)
 //       }
@@ -150,6 +172,10 @@
 //       month: 'short',
 //       day: 'numeric',
 //     })
+
+
+    
+    
 
 //     return (
 //       <View style={styles.dayRow}>
@@ -351,6 +377,13 @@
 
 
 
+
+
+
+
+
+
+
 import React, { useRef, useState, useEffect, useContext } from 'react'
 import {
   StyleSheet,
@@ -371,10 +404,202 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen'
 import { AuthContext } from '../../context/AuthContext'
-import API from '../../api/axios'
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true)
+}
+
+/* ===================== DUMMY DATA ===================== */
+
+// Dummy profile data
+const dummyProfiles = {
+  'teacher1': {
+    name: 'John Smith',
+    role: 'Teacher',
+    user_id: 1
+  },
+  'teacher2': {
+    name: 'Sarah Johnson',
+    role: 'Teacher',
+    user_id: 2
+  },
+  'clerk1': {
+    name: 'Michael Brown',
+    role: 'Clerk',
+    user_id: 3
+  }
+}
+
+// Dummy attendance history data
+const dummyAttendanceHistory = {
+  'teacher1': [
+    {
+      attendance_date: '2026-03-15',
+      check_in_time: '09:05:00',
+      check_out_time: '17:30:00',
+      total_hours: '8.5'
+    },
+    {
+      attendance_date: '2026-03-14',
+      check_in_time: '08:55:00',
+      check_out_time: '17:15:00',
+      total_hours: '8.33'
+    },
+    {
+      attendance_date: '2026-03-13',
+      check_in_time: '09:00:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.0'
+    },
+    {
+      attendance_date: '2026-03-12',
+      check_in_time: '08:50:00',
+      check_out_time: '17:20:00',
+      total_hours: '8.5'
+    },
+    {
+      attendance_date: '2026-03-11',
+      check_in_time: '09:10:00',
+      check_out_time: '17:45:00',
+      total_hours: '8.58'
+    },
+    {
+      attendance_date: '2026-02-28',
+      check_in_time: '08:45:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.25'
+    },
+    {
+      attendance_date: '2026-02-27',
+      check_in_time: '09:00:00',
+      check_out_time: '17:30:00',
+      total_hours: '8.5'
+    },
+    {
+      attendance_date: '2026-02-26',
+      check_in_time: '08:55:00',
+      check_out_time: '17:15:00',
+      total_hours: '8.33'
+    },
+    {
+      attendance_date: '2026-02-25',
+      check_in_time: '09:05:00',
+      check_out_time: '17:00:00',
+      total_hours: '7.92'
+    },
+    {
+      attendance_date: '2026-01-20',
+      check_in_time: '08:50:00',
+      check_out_time: '17:10:00',
+      total_hours: '8.33'
+    },
+    {
+      attendance_date: '2026-01-19',
+      check_in_time: '09:00:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.0'
+    },
+    {
+      attendance_date: '2026-01-18',
+      check_in_time: '08:45:00',
+      check_out_time: '17:15:00',
+      total_hours: '8.5'
+    }
+  ],
+  'teacher2': [
+    {
+      attendance_date: '2026-03-15',
+      check_in_time: '08:50:00',
+      check_out_time: '17:15:00',
+      total_hours: '8.42'
+    },
+    {
+      attendance_date: '2026-03-14',
+      check_in_time: '09:00:00',
+      check_out_time: '17:30:00',
+      total_hours: '8.5'
+    },
+    {
+      attendance_date: '2026-03-13',
+      check_in_time: '08:55:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.08'
+    },
+    {
+      attendance_date: '2026-02-28',
+      check_in_time: '09:10:00',
+      check_out_time: '17:20:00',
+      total_hours: '8.17'
+    },
+    {
+      attendance_date: '2026-02-27',
+      check_in_time: '08:45:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.25'
+    }
+  ],
+  'clerk1': [
+    {
+      attendance_date: '2026-03-15',
+      check_in_time: '08:45:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.25'
+    },
+    {
+      attendance_date: '2026-03-14',
+      check_in_time: '09:00:00',
+      check_out_time: '17:15:00',
+      total_hours: '8.25'
+    },
+    {
+      attendance_date: '2026-03-13',
+      check_in_time: '08:50:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.17'
+    },
+    {
+      attendance_date: '2026-03-12',
+      check_in_time: '09:05:00',
+      check_out_time: '17:30:00',
+      total_hours: '8.42'
+    },
+    {
+      attendance_date: '2026-02-29',
+      check_in_time: '08:55:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.08'
+    },
+    {
+      attendance_date: '2026-02-28',
+      check_in_time: '09:00:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.0'
+    },
+    {
+      attendance_date: '2026-02-27',
+      check_in_time: '08:50:00',
+      check_out_time: '17:10:00',
+      total_hours: '8.33'
+    },
+    {
+      attendance_date: '2026-01-25',
+      check_in_time: '09:00:00',
+      check_out_time: '17:00:00',
+      total_hours: '8.0'
+    },
+    {
+      attendance_date: '2026-01-24',
+      check_in_time: '08:45:00',
+      check_out_time: '17:15:00',
+      total_hours: '8.5'
+    },
+    {
+      attendance_date: '2026-01-23',
+      check_in_time: '09:00:00',
+      check_out_time: '17:30:00',
+      total_hours: '8.5'
+    }
+  ]
 }
 
 /* ===================== HELPERS ===================== */
@@ -449,15 +674,21 @@ const AttendanceLogs = () => {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const res = await API.get('/teachers/me')
-        if (res?.data) setProfileData(res.data)
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Get profile from dummy data
+        const profile = dummyProfiles[user?.username];
+        if (profile) setProfileData(profile);
       } catch (err) {
         console.log('Profile fetch error:', err)
       }
     }
 
-    fetchProfile()
-  }, [])
+    if (user?.username) {
+      fetchProfile()
+    }
+  }, [user])
 
   /* ===================== FETCH ATTENDANCE ===================== */
 
@@ -466,11 +697,15 @@ const AttendanceLogs = () => {
       try {
         setLoading(true)
 
-        const res = await API.get('/attendance/history')
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 1000))
 
-        console.log('Log', res)
+        // Get attendance from dummy data based on username
+        const userAttendance = dummyAttendanceHistory[user?.username] || dummyAttendanceHistory.teacher1
 
-        const grouped = groupAttendance(res.data)
+        console.log('Log', userAttendance)
+
+        const grouped = groupAttendance(userAttendance)
 
         const currentMonth = getCurrentMonthName()
         const expandedInit = {}
@@ -488,15 +723,16 @@ const AttendanceLogs = () => {
         setCurrentPage(0)
 
       } catch (err) {
-        console.log('Attendance fetch error:', err)
-        Alert.alert('Error', 'Failed to load attendance logs')
+       
       } finally {
         setLoading(false)
       }
     }
 
-    fetchAttendance()
-  }, [])
+    if (user?.username) {
+      fetchAttendance()
+    }
+  }, [user])
 
   /* ===================== UI LOGIC ===================== */
 
@@ -525,10 +761,6 @@ const AttendanceLogs = () => {
       month: 'short',
       day: 'numeric',
     })
-
-
-    
-    
 
     return (
       <View style={styles.dayRow}>

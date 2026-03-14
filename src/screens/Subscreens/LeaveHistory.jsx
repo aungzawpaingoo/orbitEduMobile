@@ -14,6 +14,7 @@
 //   heightPercentageToDP as hp,
 // } from 'react-native-responsive-screen';
 // import { useNavigation } from '@react-navigation/native';
+// import API from '../../api/axios';
 
 // const LeaveHistory = () => {
 //   const [leaves, setLeaves] = useState([]);
@@ -22,59 +23,69 @@
 
 //   const navigation = useNavigation();
 
-//   const dummyData = [
-//   { _id: '1', title: 'Annual Leave', approvedBy: 'Manager A', date: '2025-09-26' },
-//   { _id: '2', title: 'Sick Leave', approvedBy: 'Manager B', date: '2025-10-28' },
-//   { _id: '3', title: 'Maternity Leave', approvedBy: 'HR Department', date: '2025-09-15' },
-//   { _id: '4', title: 'Casual Leave', approvedBy: 'Manager C', date: '2025-11-03' },
-//   { _id: '5', title: 'Paternity Leave', approvedBy: 'HR Department', date: '2025-10-10' },
-//   { _id: '6', title: 'Bereavement Leave', approvedBy: 'Manager D', date: '2025-09-30' },
-//   { _id: '7', title: 'Compensatory Leave', approvedBy: 'Manager E', date: '2025-11-12' },
-//   { _id: '8', title: 'Study Leave', approvedBy: 'Manager F', date: '2025-12-05' },
-//   { _id: '9', title: 'Unpaid Leave', approvedBy: 'Manager G', date: '2025-10-18' },
-//   { _id: '10', title: 'Special Leave', approvedBy: 'HR Department', date: '2025-11-20' },
-// ];
+  
 
 
 //   useEffect(() => {
-//     setTimeout(() => {
-//       setLeaves(dummyData);
-//       setLoading(false);
-//     }, 500);
-//   }, []);
+//   fetchLeaves();
+// }, []);
 
-//   const onRefresh = () => {
+// const fetchLeaves = async () => {
+//   try {
+//     setLoading(true);
+//     const res = await API.get('/leave-requests');
+//     setLeaves(res.data || []);
+//     console.log('Leave Data',res.data);
+//   } catch (err) {
+//     console.log('Leave fetch error:', err.response?.data || err);
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+
+
+
+//   const onRefresh = async () => {
+//   try {
 //     setRefreshing(true);
-//     setTimeout(() => {
-//       setLeaves(dummyData);
-//       setRefreshing(false);
-//     }, 500);
-//   };
+//     const res = await API.get('/leave-requests');
+//     setLeaves(res.data || []);
+//   } catch (err) {
+//     console.log('Leave refresh error:', err);
+//   } finally {
+//     setRefreshing(false);
+//   }
+// };
 
-//   const renderItem = ({ item }) => {
-//     const dateObj = new Date(item.date);
-//     const month = dateObj.toLocaleString('default', { month: 'short' });
-//     const day = dateObj.getDate();
-//     const weekday = dateObj.toLocaleString('default', { weekday: 'short' });
 
-//     return (
-//       <TouchableOpacity disabled>
-//         <View style={styles.itemContainer}>
-//           <View style={styles.textContainer}>
-//             <Text style={styles.title}>{item.title}</Text>
-//             <Text style={styles.content}>Approved by: {item.approvedBy}</Text>
-//           </View>
 
-//           <View style={styles.calendarAvatar}>
-//             <Text style={styles.monthText}>{month}</Text>
-//             <Text style={styles.dayText}>{day}</Text>
-//             <Text style={styles.weekdayText}>{weekday}</Text>
-//           </View>
+
+
+//  const renderItem = ({ item }) => {
+//   const dateObj = new Date(item.start_date);
+//   const month = dateObj.toLocaleString('default', { month: 'short' });
+//   const day = dateObj.getDate();
+//   const weekday = dateObj.toLocaleString('default', { weekday: 'short' });
+
+//   return (
+//     <TouchableOpacity disabled>
+//       <View style={styles.itemContainer}>
+//         <View style={styles.textContainer}>
+//           <Text style={styles.title}>{item.leave_type} Leave</Text>
+//           <Text style={styles.content}>Status: {item.status}</Text>
+//           <Text style={styles.content}>Approval Person: {item.id}</Text>
 //         </View>
 
-//       </TouchableOpacity>
-//     );
-//   };
+//         <View style={styles.calendarAvatar}>
+//           <Text style={styles.monthText}>{month}</Text>
+//           <Text style={styles.dayText}>{day}</Text>
+//           <Text style={styles.weekdayText}>{weekday}</Text>
+//         </View>
+//       </View>
+//     </TouchableOpacity>
+//   );
+// };
+
 
 //   return (
 //     <View style={styles.container}>
@@ -86,7 +97,7 @@
 //       ) : (
 //         <FlatList
 //           data={leaves}
-//           keyExtractor={(item) => item._id}
+//           keyExtractor={(item) => item.id.toString()}
 //           renderItem={renderItem}
 //           ItemSeparatorComponent={() => <View style={styles.separator} />}
 //           contentContainerStyle={{ paddingBottom: hp('5%') }}
@@ -95,8 +106,8 @@
 //             <RefreshControl
 //               refreshing={refreshing}
 //               onRefresh={onRefresh}
-//               colors={['#4f46e5']}
-//               tintColor="#4f46e5"
+//               colors={['#bfcc25']}
+//               tintColor="#bfcc25"
 //             />
 //           }
 //         />
@@ -172,8 +183,7 @@
 
 
 
-
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import {
   StyleSheet,
   Text,
@@ -189,82 +199,144 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { useNavigation } from '@react-navigation/native';
-import API from '../../api/axios';
+import { AuthContext } from '../../context/AuthContext';
+
+// Dummy leave requests data
+const dummyLeaveRequests = {
+  'teacher1': [
+    { 
+      id: 1, 
+      leave_type: 'Annual', 
+      status: 'Approved', 
+      start_date: '2024-02-15',
+    },
+    { 
+      id: 2, 
+      leave_type: 'Sick', 
+      status: 'Pending', 
+      start_date: '2024-03-10',
+    },
+    { 
+      id: 3, 
+      leave_type: 'Casual', 
+      status: 'Rejected', 
+      start_date: '2024-01-05',
+    },
+    { 
+      id: 4, 
+      leave_type: 'Annual', 
+      status: 'Approved', 
+      start_date: '2023-12-20',
+    },
+  ],
+  'teacher2': [
+    { 
+      id: 5, 
+      leave_type: 'Sick', 
+      status: 'Approved', 
+      start_date: '2024-02-01',
+    },
+    { 
+      id: 6, 
+      leave_type: 'Casual', 
+      status: 'Pending', 
+      start_date: '2024-03-15',
+    },
+  ],
+  'clerk1': [
+    { 
+      id: 7, 
+      leave_type: 'Annual', 
+      status: 'Approved', 
+      start_date: '2024-02-10',
+    },
+    { 
+      id: 8, 
+      leave_type: 'Sick', 
+      status: 'Pending', 
+      start_date: '2024-03-05',
+    },
+    { 
+      id: 9, 
+      leave_type: 'Casual', 
+      status: 'Approved', 
+      start_date: '2024-01-20',
+    },
+  ]
+};
 
 const LeaveHistory = () => {
   const [leaves, setLeaves] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const { user } = useContext(AuthContext);
 
   const navigation = useNavigation();
 
-  
-
-
   useEffect(() => {
-  fetchLeaves();
-}, []);
+    fetchLeaves();
+  }, []);
 
-const fetchLeaves = async () => {
-  try {
-    setLoading(true);
-    const res = await API.get('/leave-requests');
-    setLeaves(res.data || []);
-    console.log('Leave Data',res.data);
-  } catch (err) {
-    console.log('Leave fetch error:', err.response?.data || err);
-  } finally {
-    setLoading(false);
-  }
-};
-
-
+  const fetchLeaves = async () => {
+    try {
+      setLoading(true);
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Get leaves based on logged-in user
+      const userLeaves = dummyLeaveRequests[user?.username] || [];
+      setLeaves(userLeaves);
+      console.log('Leave Data', userLeaves);
+    } catch (err) {
+      console.log('Leave fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const onRefresh = async () => {
-  try {
-    setRefreshing(true);
-    const res = await API.get('/leave-requests');
-    setLeaves(res.data || []);
-  } catch (err) {
-    console.log('Leave refresh error:', err);
-  } finally {
-    setRefreshing(false);
-  }
-};
+    try {
+      setRefreshing(true);
+      // Simulate API delay
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      const userLeaves = dummyLeaveRequests[user?.username] || [];
+      setLeaves(userLeaves);
+    } catch (err) {
+      console.log('Leave refresh error:', err);
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
+  const renderItem = ({ item }) => {
+    const dateObj = new Date(item.start_date);
+    const month = dateObj.toLocaleString('default', { month: 'short' });
+    const day = dateObj.getDate();
+    const weekday = dateObj.toLocaleString('default', { weekday: 'short' });
 
+    return (
+      <TouchableOpacity disabled>
+        <View style={styles.itemContainer}>
+          <View style={styles.textContainer}>
+            <Text style={styles.title}>{item.leave_type} Leave</Text>
+            <Text style={styles.content}>Status: {item.status}</Text>
+            <Text style={styles.content}>Approval Person: {item.id}</Text>
+          </View>
 
-
-
- const renderItem = ({ item }) => {
-  const dateObj = new Date(item.start_date);
-  const month = dateObj.toLocaleString('default', { month: 'short' });
-  const day = dateObj.getDate();
-  const weekday = dateObj.toLocaleString('default', { weekday: 'short' });
-
-  return (
-    <TouchableOpacity disabled>
-      <View style={styles.itemContainer}>
-        <View style={styles.textContainer}>
-          <Text style={styles.title}>{item.leave_type} Leave</Text>
-          <Text style={styles.content}>Status: {item.status}</Text>
-          <Text style={styles.content}>Approval Person: {item.id}</Text>
+          <View style={styles.calendarAvatar}>
+            <Text style={styles.monthText}>{month}</Text>
+            <Text style={styles.dayText}>{day}</Text>
+            <Text style={styles.weekdayText}>{weekday}</Text>
+          </View>
         </View>
-
-        <View style={styles.calendarAvatar}>
-          <Text style={styles.monthText}>{month}</Text>
-          <Text style={styles.dayText}>{day}</Text>
-          <Text style={styles.weekdayText}>{weekday}</Text>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
-
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View style={styles.container}>
-                    <StatusBar backgroundColor="#bfcc25" barStyle="light-content"></StatusBar>
+      <StatusBar backgroundColor="#bfcc25" barStyle="light-content"></StatusBar>
       
       {loading ? (
         <ActivityIndicator size="large" color="#4f46e5" />
